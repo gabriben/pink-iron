@@ -201,7 +201,8 @@
 /* ================= Google Drive sync ================= */
 // Filled in after the OAuth client is created in Google Cloud console.
 var DEFAULT_CLIENT_ID = '';
-var CLIENT_ID = (localStorage.getItem('pinkiron-cid')||'').trim() || DEFAULT_CLIENT_ID;
+// a baked-in client ID always wins over one pasted earlier on the device
+var CLIENT_ID = DEFAULT_CLIENT_ID || (localStorage.getItem('pinkiron-cid')||'').trim();
 var SCOPE = 'https://www.googleapis.com/auth/drive.file';
 var REDIRECT = location.origin + location.pathname.replace(/\/$/, '/index.html');
 var FILE_NAME = 'pinkiron-data.json';
@@ -585,7 +586,11 @@ function renderSyncSheet(){
       '<button class="btn small" data-act="savecid" style="width:100%">Save</button>';
   } else if (!connected()){
     h += '<p>Connect your Google account and the app keeps a copy of your workout log as <b>'+FILE_NAME+'</b> in your Drive. Only that one file — the app cannot see anything else.</p>'+
-      '<button class="btn" data-act="gconnect">Connect Google Drive</button>';
+      '<button class="btn" data-act="gconnect">Connect Google Drive</button>'+
+      '<p class="muted" style="font-size:12px; word-break:break-all">Client ID: '+esc(CLIENT_ID)+'</p>'+
+      (DEFAULT_CLIENT_ID ? '' :
+        '<input class="search" id="cidinput" placeholder="Paste a different client ID…">'+
+        '<button class="btn ghost small" data-act="savecid" style="width:100%">Change client ID</button>');
   } else {
     var last = +(localStorage.getItem('pinkiron-syncedat')||0);
     h += '<p>Google Drive is connected. <span class="status">'+(isDirty()?'Unsynced changes on this device.':'Everything is synced.')+'</span>'+
